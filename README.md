@@ -93,7 +93,7 @@ These files hold the key in plain text: keep them out of version control.
 |---|---|
 | `find_endpoints` | Searches the API's [public specification](https://api.quriobot.com/swagger.json) by words, e.g. "chat messages" |
 | `describe_endpoint` | The parameters, request body and responses of one endpoint |
-| `read` | A GET, or a POST to a list (`…/list`). Changes nothing |
+| `read` | A GET, or a POST to a list (`…/list`) or to an endpoint the API's spec marks `x-read-only` (bot and live chat reports, searches, `autocomplete/<model>`). Changes nothing |
 | `write` | POST, PATCH, PUT or DELETE: sends a chat message, closes a chat, changes a bot |
 
 Reading and writing are separate tools, so you can let the agent read freely and still approve
@@ -117,7 +117,8 @@ Other clients ask before each tool call by default, or let you allow tools one b
   through `read`'s `query`. A list of chats is a few kilobytes that way instead of up to 50 KB a
   chat. Your agent is told this; you can ask it to as well.
 - Almost every call needs your organisation's id. Ask the agent to find it, or copy it from
-  control.quriobot.com: it is the part of the address after the host.
+  control.quriobot.com: it is the part of the address after the host. Other headers an endpoint
+  takes (a knowledge base, an integration, a bot) go in `read`'s and `write`'s `headers`.
 - Bulk actions (closing, assigning or marking chats as spam) act on everything their filters
   select unless they name the chats by id. The server tells the agent this; approving writes
   yourself lets you check each one.
