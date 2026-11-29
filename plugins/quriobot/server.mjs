@@ -148,11 +148,9 @@ async function describeEndpoint({ method, path }) {
 }
 
 // Whether the spec has a POST at the path (its {parameters} standing for one segment each) that
-// it marks x-read-only: the API's POSTs that change nothing although their paths are no list. A
-// spec that cannot be read leaves read to GET, as before this lookup.
+// it marks x-read-only: the API's POSTs that change nothing although their paths are no list.
 async function readOnlyPost(pathname) {
-  let s
-  try { s = await swagger() } catch { return false }
+  const s = await swagger()
   return Object.entries(s.paths || {}).some(([path, item]) => item.post?.['x-read-only'] === true &&
     new RegExp('^' + path.split(/\{[^}]+\}/).map((part) => part.replace(/[.*+?^$()|[\]\\]/g, '\\$&')).join('[^/]+') + '$').test(pathname))
 }
@@ -200,7 +198,14 @@ async function run(name, args) {
     case 'describe_endpoint': return { text: await describeEndpoint(args) }
     case 'read': {
       const u = url(args.path, args.query)
-      const post = u.pathname.endsWith('/list') || await readOnlyPost(u.pathname)
+      // A read without a body is a GET unless the path is one the spec marks: when the spec cannot
+      // be read, it is sent as a GET; a read with a body needs the spec to say where it may go.
+      let post = u.pathname.endsWith('/list')
+      if (!post) {
+        try { post = await readOnlyPost(u.pathname) } catch (e) {
+          if (args.body !== undefined) throw new Error(`read: the API's spec could not be read (${e.message}), so it cannot tell whether ${u.pathname} only reads`)
+        }
+      }
       if (args.body !== undefined && !post) throw new Error('read sends a body only to a list ("…/list") or an endpoint the spec marks x-read-only: use write for anything else')
       return call(post ? 'POST' : 'GET', u, args)
     }
