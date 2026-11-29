@@ -21,8 +21,8 @@ const MAX_TEXT = 100_000
 const MAX_HITS = 40
 
 const INSTRUCTIONS = `The Quriobot API, as the user whose API key the server holds: whatever they can do in control.quriobot.com.
-- Find an endpoint with find_endpoints, see its parameters and body with describe_endpoint, then call it with read (GET, and the POST lists) or write (everything else).
-- Almost every call needs the organisation's id as "organisation": organisations/list with {"search": "<name or e-mail>"} finds it.
+- Find an endpoint with find_endpoints, see its parameters and body with describe_endpoint, then call it with read (GET, the POST lists and the other POSTs the spec marks x-read-only: reports, searches, autocomplete) or write (everything else).
+- Almost every call needs the organisation's id as "organisation": organisations/list with {"search": "<name or e-mail>"} finds it. Other headers an endpoint takes go in "headers".
 - Lists are POST <resource>/list with page_size, page_number, sort_on, sort_order and filters, and answer count, has_next_page and items.
 - Ask only for the fields you need with query {"fields": "…"}, in Google's partial-response syntax: a,b for several, a/b inside another, a(b,c) several inside one, * for all at a level; a path through a list applies to each item. Example for live_chats/list: count,has_next_page,items(id,number,state,subject,updated_at). A whole chat can be 50 KB, so lists without fields are cut at 100,000 characters after a few items.
 - Bulk actions (live_chats/close, reopen, mark_spam, assign, delete and the like) act on every item the filters select when "ids" is missing, the whole organisation for an empty body: always send {"ids": [...]}.
@@ -47,7 +47,7 @@ const tools = [
   },
   {
     name: 'read',
-    description: 'Read from the Quriobot API: a GET, or a POST to a list ("…/list"). Changes nothing. Pass query {"fields": "count,items(id,subject)"} to get only those fields (Google partial-response syntax).',
+    description: 'Read from the Quriobot API: a GET, or a POST to a list ("…/list") or to an endpoint the spec marks x-read-only (reports, searches, autocomplete/<model>). Changes nothing. Pass query {"fields": "count,items(id,subject)"} to get only those fields (Google partial-response syntax).',
     inputSchema: callSchema(false),
     annotations: { readOnlyHint: true, openWorldHint: true },
   },
@@ -63,6 +63,7 @@ function callSchema(write) {
   const properties = {
     path: { type: 'string', description: 'Under /0.0.1/backoffice/ ("live_chats/list"), or a full path starting with /0.0.1/. No query string: use "query"' },
     organisation: { type: 'string', description: "The organisation's id, sent as the Organisation header" },
+    headers: { type: 'object', description: 'Other headers the endpoint takes (describe_endpoint lists them "in": "header"), e.g. {"KnowledgeBase": "<id>"} for autocomplete/KnowledgeBaseCategory', additionalProperties: { type: 'string' } },
     query: { type: 'object', description: 'Query string parameters, e.g. {"fields": "count,items(id,number,subject)"} for only those fields', additionalProperties: { type: 'string' } },
     body: { description: 'JSON request body' },
   }
@@ -146,6 +147,16 @@ async function describeEndpoint({ method, path }) {
   return JSON.stringify({ method: method.toUpperCase(), path, summary: oneLine(op.description || op.summary), parameters: params, responses })
 }
 
+// Whether the spec has a POST at the path (its {parameters} standing for one segment each) that
+// it marks x-read-only: the API's POSTs that change nothing although their paths are no list. A
+// spec that cannot be read leaves read to GET, as before this lookup.
+async function readOnlyPost(pathname) {
+  let s
+  try { s = await swagger() } catch { return false }
+  return Object.entries(s.paths || {}).some(([path, item]) => item.post?.['x-read-only'] === true &&
+    new RegExp('^' + path.split(/\{[^}]+\}/).map((part) => part.replace(/[.*+?^$()|[\]\\]/g, '\\$&')).join('[^/]+') + '$').test(pathname))
+}
+
 // The URL a call goes to: always the API's origin and its /0.0.1/ paths, decided after the URL's
 // own normalisation, so "..", "%2e%2e", "#" and "?" cannot change where it goes or what it is.
 function url(path, query) {
@@ -157,9 +168,18 @@ function url(path, query) {
   return u
 }
 
-async function call(method, u, { organisation, body }) {
+// Headers the server sets itself, which a call's own headers may not name.
+const OWN_HEADERS = ['authorization', 'cookie', 'host', 'accept', 'content-type', 'content-length', 'organisation']
+
+async function call(method, u, { organisation, headers: extra, body }) {
   if (!KEY) throw new Error('No Quriobot API key: create one in control.quriobot.com (Profile → API keys) and set it as QURIOBOT_API_KEY (in Claude Code: /plugin configure quriobot@quriobot).')
-  const headers = { Authorization: `Apikey ${KEY}`, Accept: 'application/json' }
+  const headers = {}
+  for (const [name, value] of Object.entries(extra || {})) {
+    if (OWN_HEADERS.includes(name.toLowerCase())) throw new Error(`headers: ${name} is set by the server${name.toLowerCase() === 'organisation' ? ': use "organisation"' : ''}`)
+    headers[name] = String(value)
+  }
+  headers.Authorization = `Apikey ${KEY}`
+  headers.Accept = 'application/json'
   if (organisation) headers.Organisation = organisation
   // A GET carries no Content-Type: the API's checks refuse it.
   const init = { method, headers }
@@ -180,9 +200,9 @@ async function run(name, args) {
     case 'describe_endpoint': return { text: await describeEndpoint(args) }
     case 'read': {
       const u = url(args.path, args.query)
-      const list = u.pathname.endsWith('/list')
-      if (args.body !== undefined && !list) throw new Error('read sends a body only to a list ("…/list"): use write for anything else')
-      return call(list ? 'POST' : 'GET', u, args)
+      const post = u.pathname.endsWith('/list') || await readOnlyPost(u.pathname)
+      if (args.body !== undefined && !post) throw new Error('read sends a body only to a list ("…/list") or an endpoint the spec marks x-read-only: use write for anything else')
+      return call(post ? 'POST' : 'GET', u, args)
     }
     case 'write': {
       const method = String(args.method || '').toUpperCase()
