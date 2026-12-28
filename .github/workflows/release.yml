@@ -2,7 +2,9 @@ name: Release
 
 # Publishing a GitHub Release vX.Y.Z (its tag on main, notes generated from the merged PRs:
 # `gh release create vX.Y.Z --generate-notes`) publishes that version to npm (trusted publishing
-# with provenance: no token is stored) and lists it in the MCP Registry. The tag, package.json, the
+# with provenance: no token is stored) and lists it in the MCP Registry as com.quriobot/mcp, signed in
+# by quriobot.com's DNS (the apex TXT record `v=MCPv1; k=ed25519; p=…` and its private key, hex, in the
+# `release` environment's MCP_PRIVATE_KEY secret, which only v* tags reach). The tag, package.json, the
 # plugin's manifest and server.json must all name the version. Each step skips what is already
 # done, so a failed run is finished by running it again on the tag (Actions → Release → Run
 # workflow → the tag).
@@ -22,6 +24,7 @@ env:
 jobs:
   release:
     runs-on: ubuntu-latest
+    environment: release
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -75,10 +78,26 @@ jobs:
           # retry while that is all it refuses, fail on anything else. Each attempt logs in afresh, as
           # the registry's token is short-lived.
           for i in $(seq 10); do
-            ./mcp-publisher login github-oidc
+            ./mcp-publisher login dns --domain quriobot.com
             if out=$(./mcp-publisher publish 2>&1); then echo "$out"; exit 0; fi
             echo "$out"
             grep -qF "version '$v' was not found" <<<"$out" || exit 1
             [ "$i" = 10 ] && { echo "npm still does not serve $v to the registry after 5 minutes"; exit 1; }
             sleep 30
           done
+        env:
+          MCP_PRIVATE_KEY: ${{ secrets.MCP_PRIVATE_KEY }}
+      - name: The old name points to the new one, unless it already does
+        run: |
+          old=io.github.quriobot/quriobot-mcp
+          status=$(curl -fsS "https://registry.modelcontextprotocol.io/v0/servers/$(jq -rn --arg n "$old" '$n|@uri')/versions/latest" \
+            | jq -r '._meta."io.modelcontextprotocol.registry/official".status')
+          [ "$status" = deprecated ] && { echo "$old is already deprecated"; exit 0; }
+          [ -x mcp-publisher ] || {
+            curl -fsSL -o mcp-publisher.tar.gz "$MCP_PUBLISHER"
+            echo "$MCP_PUBLISHER_SHA256  mcp-publisher.tar.gz" | sha256sum -c -
+            tar xzf mcp-publisher.tar.gz mcp-publisher
+          }
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher status --status deprecated --all-versions --yes \
+            --message "Moved to com.quriobot/mcp, which adds the remote server with your Quriobot sign-in" "$old"

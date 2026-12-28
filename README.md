@@ -1,23 +1,83 @@
 # Quriobot MCP
 
-Work with your Quriobot account from any AI agent: answer live chats, read responses and contacts,
-look into a bot's settings, anything you do in [control.quriobot.com](https://control.quriobot.com).
-This is an [MCP](https://modelcontextprotocol.io) server over the Quriobot API, which is what
-control.quriobot.com itself runs on, acting with your own API key. It runs on your machine,
-needs Node.js 18 or later, and has no dependencies.
+Work with your Quriobot account from any AI assistant: build a bot from your website, answer and
+close live chats, read responses and contacts, check how a bot is set up and change it. It is an
+[MCP](https://modelcontextprotocol.io) server that acts as you, in the organisations you choose.
 
-Every setup below runs it the recommended way, `npx -y @quriobot/mcp@latest`: npx fetches the
-newest release when your agent starts the server, so updates reach you without doing anything.
+There are two ways to connect:
 
-## Your API key
+- **Quriobot's remote server**, `https://mcp.quriobot.com/mcp`: you sign in with your Quriobot
+  account and choose what the app may do. Nothing to install, and it works in Claude, ChatGPT and
+  the other assistants on the web. Start here.
+- **This package with an API key**, for a script, a scheduled job or an agent that runs without you
+  ([below](#with-an-api-key)).
+
+## The remote server
+
+Add `https://mcp.quriobot.com/mcp` to your app. It opens Quriobot's sign-in page, then the
+**Connect an app** page, where you allow reading, or reading and making changes, and choose the
+organisations the app may act in. Your role in each organisation still decides what the app may do
+there. The [Academy article](https://academy.quriobot.com/general-information/connect-quriobot-to-your-ai-assistant/)
+has the steps with screenshots.
+
+### Claude
+
+claude.ai, or Claude's desktop or mobile app: **Settings → Connectors → Add custom connector**, name
+it Quriobot, paste the address and press **Connect**. On a Team or Enterprise plan an Owner adds it
+once in **Organization settings → Connectors**, and each member connects with their own sign-in.
+
+### ChatGPT
+
+chatgpt.com: **Settings → Apps → Advanced settings**, turn on **Developer mode**, then **Create
+app** with the address and OAuth as the authentication. Developer mode comes with the Plus, Pro,
+Business, Enterprise and Edu plans, not with Free.
+
+### Claude Code
+
+```
+claude mcp add --transport http quriobot https://mcp.quriobot.com/mcp
+```
+
+Then `/mcp` in Claude Code, choose quriobot and sign in.
+
+### VS Code, Cursor and others
+
+- **VS Code**: **MCP: Add Server** → **HTTP** → the address.
+- **Cursor**: **Settings → MCP**, a server with the address.
+- **Microsoft Copilot Studio**: a **Model Context Protocol** tool with the address, OAuth 2.0 with
+  **Dynamic discovery**.
+- **Gemini Enterprise, Mistral's Le Chat, Perplexity**: a custom MCP connector with the address.
+
+### Tool sets and read-only
+
+Every tool is at `/mcp`. An app that takes only so many tools connects to one set instead:
+`https://mcp.quriobot.com/mcp/x/<set>`, where the set is `bots`, `live_chat`, `contacts`,
+`knowledge_base`, `integrations`, `campaigns`, `team` or `account`. Add `/readonly` to any address
+for only the tools that change nothing.
+
+### Disconnecting
+
+Your apps are listed in control.quriobot.com under **Profile → Security → Open security settings →
+Sessions → Connected apps**; **Disconnect** signs one out at once. Changing your password or email
+address, or adding or removing a passkey or an authenticator app, disconnects all of them.
+
+## With an API key
+
+This package runs the server on your own machine over the Quriobot API, which is what
+control.quriobot.com itself runs on, with your own API key. It needs Node.js 18 or later and has no
+dependencies. Every setup below runs it the recommended way, `npx -y @quriobot/mcp@latest`: npx
+fetches the newest release when your agent starts the server, so updates reach you without doing
+anything.
+
+### Your API key
 
 In control.quriobot.com, open **Profile → API keys** and create a key. It acts as you, in every
 organisation you are a member of. You can delete it there at any time, and the list shows when it
 was last used. Every setup below gives it to the server as `QURIOBOT_API_KEY`.
 
-## Setup
+### Setup
 
-### Claude Code
+#### Claude Code
 
 The plugin runs `npx -y @quriobot/mcp@latest` too. It asks for the key while installing and
 keeps it in Claude Code's credential store (the macOS keychain, or `~/.claude/.credentials.json`),
@@ -38,7 +98,7 @@ jq -Rn --rawfile k /path/to/key-file '{api_key: ($k | rtrimstr("\n"))}' \
   | claude plugin configure quriobot@quriobot --values-stdin
 ```
 
-### VS Code (GitHub Copilot)
+#### VS Code (GitHub Copilot)
 
 In `.vscode/mcp.json`; VS Code asks for the key once and stores it securely:
 
@@ -56,7 +116,7 @@ In `.vscode/mcp.json`; VS Code asks for the key once and stores it securely:
 }
 ```
 
-### Claude Desktop, Cursor, Gemini CLI and other clients
+#### Claude Desktop, Cursor, Gemini CLI and other clients
 
 They take the same entry under `mcpServers`: Claude Desktop in `claude_desktop_config.json`
 (Settings → Developer → Edit Config), Cursor in `~/.cursor/mcp.json`, Gemini CLI in
@@ -74,7 +134,7 @@ They take the same entry under `mcpServers`: Claude Desktop in `claude_desktop_c
 }
 ```
 
-### Codex
+#### Codex
 
 In `~/.codex/config.toml`:
 
@@ -87,7 +147,7 @@ env = { QURIOBOT_API_KEY = "your API key" }
 
 These files hold the key in plain text: keep them out of version control.
 
-## Tools
+### Tools
 
 | Tool | What it does |
 |---|---|
@@ -110,7 +170,7 @@ every change. In Claude Code, for example, in `.claude/settings.json`:
 
 Other clients ask before each tool call by default, or let you allow tools one by one.
 
-## Good to know
+### Good to know
 
 - Ask for only the fields you need: every endpoint takes a `fields` query parameter in Google's
   partial-response syntax (`count,items(id,number,subject)`, `a/b`, `*`), which the server passes
