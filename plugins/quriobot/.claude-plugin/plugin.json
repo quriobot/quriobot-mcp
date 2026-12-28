@@ -1,6 +1,6 @@
 {
   "name": "quriobot",
-  "version": "0.1.5",
+  "version": "0.2.0",
   "description": "Your Quriobot account in Claude Code, through the Quriobot API and your own API key",
   "author": {
     "name": "Quriobot",

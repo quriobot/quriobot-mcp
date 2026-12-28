@@ -1,19 +1,25 @@
 {
-  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-09-29/server.schema.json",
-  "name": "io.github.quriobot/quriobot-mcp",
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.quriobot/mcp",
   "title": "Quriobot",
-  "description": "Your Quriobot account for AI agents: live chats, bots, responses, contacts, with your own API key.",
+  "description": "Your Quriobot account for AI agents: bots, live chats, contacts and responses, as you.",
   "repository": {
     "url": "https://github.com/quriobot/quriobot-mcp",
     "source": "github"
   },
-  "websiteUrl": "https://quriobot.com",
-  "version": "0.1.5",
+  "websiteUrl": "https://academy.quriobot.com/general-information/connect-quriobot-to-your-ai-assistant/",
+  "version": "0.2.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.quriobot.com/mcp"
+    }
+  ],
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@quriobot/mcp",
-      "version": "0.1.5",
+      "version": "0.2.0",
       "transport": {
         "type": "stdio"
       },
