@@ -7,25 +7,26 @@ close live chats, read responses and contacts, check how a bot is set up and cha
 There are two ways to connect:
 
 - **Quriobot's remote server**, `https://mcp.quriobot.com/mcp`: you sign in with your Quriobot
-  account and choose the organisations the app may act in. Nothing to install, and it works in Claude, ChatGPT and
-  the other assistants on the web. Start here.
+  account and choose the organisations the app may act in. Nothing to install, and it works in
+  Claude, ChatGPT and the other assistants on the web. Start here.
 - **This package with an API key**, for a script, a scheduled job or an agent that runs without you
   ([below](#with-an-api-key)).
 
 ## The remote server
 
-Add `https://mcp.quriobot.com/mcp` to your app. It opens Quriobot's sign-in page, then the
-**Connect an app** page, which shows what the app asks for (reading, or reading and making changes)
-and where you choose the organisations it may act in. Your role in each organisation still decides what the app may do
-there. The [Academy article](https://academy.quriobot.com/general-information/connect-quriobot-to-your-ai-assistant/)
+Add `https://mcp.quriobot.com/mcp` to your app. It opens Quriobot's sign-in page, then the **Connect
+an app** page, which shows what the app asks for (reading, or reading and making changes) and where
+you choose the organisations it may act in. Your role in each organisation still decides what the
+app may do there. The [Academy
+article](https://academy.quriobot.com/general-information/connect-quriobot-to-your-ai-assistant/)
 has the steps with screenshots.
 
 ### Claude
 
 claude.ai, or Claude's desktop or mobile app: **Settings → Connectors → Add custom connector**, name
-it Quriobot, paste the address and press **Connect**. The Free plan allows one custom connector. On a
-Team or Enterprise plan an Owner adds it
-once in **Organization settings → Connectors**, and each member connects with their own sign-in.
+it Quriobot, paste the address and press **Connect**. The Free plan allows one custom connector. On
+a Team or Enterprise plan an Owner adds it once in **Organization settings → Connectors**, and each
+member connects with their own sign-in.
 
 ### ChatGPT
 

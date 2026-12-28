@@ -10,7 +10,8 @@ directory's own form of that day (design D12 of OpenSpec `remote-mcp-server`).
   registration and client ID metadata documents; the scopes `read` and `write`)
 - **Icon:** `icon-1024.png`, `icon-512.png`, `icon-256.png`, `icon-128.png`, `icon-64.png` (PNG,
   square, on a blue background)
-- **Documentation:** https://academy.quriobot.com/general-information/connect-quriobot-to-your-ai-assistant/
+- **Documentation:**
+  https://academy.quriobot.com/general-information/connect-quriobot-to-your-ai-assistant/
 - **Privacy policy:** https://quriobot.com/privacy
 - **Support:** support@quriobot.com
 
@@ -25,8 +26,9 @@ Telegram and more. Connect it to your assistant with your own Quriobot sign-in, 
 can build a bot from your website, answer, assign and close live chats, look up responses and
 contacts, read reports, check why a bot does not show, and change a bot's steps, channels and
 integrations. The consent page shows what the assistant asks for (reading, or reading and making
-changes) and lets you choose the organisations it may act in; your role in each organisation still decides what it may do there.
-Payments and a provider's sign-in stay in Quriobot's backoffice: the assistant gives you the link.
+changes) and lets you choose the organisations it may act in; your role in each organisation still
+decides what it may do there. Payments and a provider's sign-in stay in Quriobot's backoffice: the
+assistant gives you the link.
 
 ## Test cases
 
