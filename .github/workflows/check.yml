@@ -7,10 +7,6 @@ on:
 permissions:
   contents: read
 
-env:
-  MCP_PUBLISHER: https://github.com/modelcontextprotocol/registry/releases/download/v1.8.8/mcp-publisher_linux_amd64.tar.gz
-  MCP_PUBLISHER_SHA256: 09f1fa70ee146b640584274a1a6b2b8a0310b05d4321fa9224e6df6a016d67f4
-
 jobs:
   server-json:
     runs-on: ubuntu-latest
@@ -18,7 +14,5 @@ jobs:
       - uses: actions/checkout@v4
       - name: The registry's publisher validates server.json
         run: |
-          curl -fsSL -o mcp-publisher.tar.gz "$MCP_PUBLISHER"
-          echo "$MCP_PUBLISHER_SHA256  mcp-publisher.tar.gz" | sha256sum -c -
-          tar xzf mcp-publisher.tar.gz mcp-publisher
+          .github/mcp-publisher.sh
           ./mcp-publisher validate server.json

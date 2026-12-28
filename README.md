@@ -2,12 +2,12 @@
 
 Work with your Quriobot account from any AI assistant: build a bot from your website, answer and
 close live chats, read responses and contacts, check how a bot is set up and change it. It is an
-[MCP](https://modelcontextprotocol.io) server that acts as you, in the organisations you choose.
+[MCP](https://modelcontextprotocol.io) server that acts as you.
 
 There are two ways to connect:
 
 - **Quriobot's remote server**, `https://mcp.quriobot.com/mcp`: you sign in with your Quriobot
-  account and choose what the app may do. Nothing to install, and it works in Claude, ChatGPT and
+  account and choose the organisations the app may act in. Nothing to install, and it works in Claude, ChatGPT and
   the other assistants on the web. Start here.
 - **This package with an API key**, for a script, a scheduled job or an agent that runs without you
   ([below](#with-an-api-key)).
@@ -15,22 +15,24 @@ There are two ways to connect:
 ## The remote server
 
 Add `https://mcp.quriobot.com/mcp` to your app. It opens Quriobot's sign-in page, then the
-**Connect an app** page, where you allow reading, or reading and making changes, and choose the
-organisations the app may act in. Your role in each organisation still decides what the app may do
+**Connect an app** page, which shows what the app asks for (reading, or reading and making changes)
+and where you choose the organisations it may act in. Your role in each organisation still decides what the app may do
 there. The [Academy article](https://academy.quriobot.com/general-information/connect-quriobot-to-your-ai-assistant/)
 has the steps with screenshots.
 
 ### Claude
 
 claude.ai, or Claude's desktop or mobile app: **Settings → Connectors → Add custom connector**, name
-it Quriobot, paste the address and press **Connect**. On a Team or Enterprise plan an Owner adds it
+it Quriobot, paste the address and press **Connect**. The Free plan allows one custom connector. On a
+Team or Enterprise plan an Owner adds it
 once in **Organization settings → Connectors**, and each member connects with their own sign-in.
 
 ### ChatGPT
 
 chatgpt.com: **Settings → Apps → Advanced settings**, turn on **Developer mode**, then **Create
 app** with the address and OAuth as the authentication. Developer mode comes with the Plus, Pro,
-Business, Enterprise and Edu plans, not with Free.
+Business, Enterprise and Edu plans, not with Free; on Business, Enterprise and Edu a workspace
+admin first allows it in the workspace settings.
 
 ### Claude Code
 
@@ -40,13 +42,23 @@ claude mcp add --transport http quriobot https://mcp.quriobot.com/mcp
 
 Then `/mcp` in Claude Code, choose quriobot and sign in.
 
-### VS Code, Cursor and others
+### Microsoft Copilot Studio
 
-- **VS Code**: **MCP: Add Server** → **HTTP** → the address.
-- **Cursor**: **Settings → MCP**, a server with the address.
-- **Microsoft Copilot Studio**: a **Model Context Protocol** tool with the address, OAuth 2.0 with
-  **Dynamic discovery**.
-- **Gemini Enterprise, Mistral's Le Chat, Perplexity**: a custom MCP connector with the address.
+In your agent: add a tool, choose **Model Context Protocol**, paste the address, and choose OAuth
+2.0 with **Dynamic discovery** as the authentication.
+
+### Gemini Enterprise
+
+An admin of your Google workspace adds the server by its address.
+
+### Mistral's Le Chat and Perplexity
+
+Add a custom connector in their connector settings, with the address.
+
+### VS Code and Cursor
+
+- **VS Code**: run **MCP: Add Server**, choose **HTTP** and paste the address.
+- **Cursor**: **Settings → MCP**, add a server with the address.
 
 ### Tool sets and read-only
 
@@ -58,8 +70,9 @@ for only the tools that change nothing.
 ### Disconnecting
 
 Your apps are listed in control.quriobot.com under **Profile → Security → Open security settings →
-Sessions → Connected apps**; **Disconnect** signs one out at once. Changing your password or email
-address, or adding or removing a passkey or an authenticator app, disconnects all of them.
+Sessions → Connected apps**; **Disconnect** signs one out at once. Changing or resetting your
+password, changing your email address, adding or removing a passkey or an authenticator app, or a
+reset of your second factor disconnects all of them.
 
 ## With an API key
 

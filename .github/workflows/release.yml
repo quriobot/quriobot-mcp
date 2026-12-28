@@ -17,10 +17,6 @@ permissions:
   contents: read
   id-token: write
 
-env:
-  MCP_PUBLISHER: https://github.com/modelcontextprotocol/registry/releases/download/v1.8.8/mcp-publisher_linux_amd64.tar.gz
-  MCP_PUBLISHER_SHA256: 09f1fa70ee146b640584274a1a6b2b8a0310b05d4321fa9224e6df6a016d67f4
-
 jobs:
   release:
     runs-on: ubuntu-latest
@@ -71,14 +67,13 @@ jobs:
             404) ;;
             *) echo "the MCP Registry answered $code for $name $v"; exit 1 ;;
           esac
-          curl -fsSL -o mcp-publisher.tar.gz "$MCP_PUBLISHER"
-          echo "$MCP_PUBLISHER_SHA256  mcp-publisher.tar.gz" | sha256sum -c -
-          tar xzf mcp-publisher.tar.gz mcp-publisher
+          .github/mcp-publisher.sh
           # The registry checks that npm serves the version, which can take minutes after a publish:
           # retry while that is all it refuses, fail on anything else. Each attempt logs in afresh, as
           # the registry's token is short-lived.
           for i in $(seq 10); do
-            ./mcp-publisher login dns --domain quriobot.com
+            # v1.8.8 takes the key only as a flag; GitHub masks the secret in the log.
+            ./mcp-publisher login dns --domain quriobot.com --private-key "$MCP_PRIVATE_KEY"
             if out=$(./mcp-publisher publish 2>&1); then echo "$out"; exit 0; fi
             echo "$out"
             grep -qF "version '$v' was not found" <<<"$out" || exit 1
@@ -93,11 +88,7 @@ jobs:
           status=$(curl -fsS "https://registry.modelcontextprotocol.io/v0/servers/$(jq -rn --arg n "$old" '$n|@uri')/versions/latest" \
             | jq -r '._meta."io.modelcontextprotocol.registry/official".status')
           [ "$status" = deprecated ] && { echo "$old is already deprecated"; exit 0; }
-          [ -x mcp-publisher ] || {
-            curl -fsSL -o mcp-publisher.tar.gz "$MCP_PUBLISHER"
-            echo "$MCP_PUBLISHER_SHA256  mcp-publisher.tar.gz" | sha256sum -c -
-            tar xzf mcp-publisher.tar.gz mcp-publisher
-          }
+          .github/mcp-publisher.sh
           ./mcp-publisher login github-oidc
           ./mcp-publisher status --status deprecated --all-versions --yes \
             --message "Moved to com.quriobot/mcp, which adds the remote server with your Quriobot sign-in" "$old"
