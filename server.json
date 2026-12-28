@@ -8,7 +8,7 @@
     "source": "github"
   },
   "websiteUrl": "https://academy.quriobot.com/general-information/connect-quriobot-to-your-ai-assistant/",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "remotes": [
     {
       "type": "streamable-http",
@@ -19,7 +19,7 @@
     {
       "registryType": "npm",
       "identifier": "@quriobot/mcp",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "transport": {
         "type": "stdio"
       },
