@@ -27,8 +27,8 @@ can build a bot from your website, answer, assign and close live chats, look up 
 contacts, read reports, check why a bot does not show, and change a bot's steps, channels and
 integrations. The consent page shows what the assistant asks for (reading, or reading and making
 changes) and lets you choose the organisations it may act in; your role in each organisation still
-decides what it may do there. Payments and a provider's sign-in stay in Quriobot's backoffice: the
-assistant gives you the link.
+decides what it may do there. Connecting a channel or an integration to its provider stays in
+Quriobot's backoffice.
 
 ## Test cases
 
@@ -67,4 +67,6 @@ changes allowed, in the demo organisation.
   organisations left at "All my organisations".
 - Changes act on the demo organisation's sample data, which is reset after the review.
 - An app connected at `https://mcp.quriobot.com/mcp/readonly` is given only the tools that change
-  nothing.
+  nothing. The listed address has the tools for everyday work; campaigns, editing contacts, payments
+  and the organisation's settings are only at `https://mcp.quriobot.com/mcp/x/all`, which is not
+  listed.
