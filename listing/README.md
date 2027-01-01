@@ -30,6 +30,21 @@ changes) and lets you choose the organisations it may act in; your role in each 
 decides what it may do there. A channel's or an integration's credentials, or the sign-in at its
 provider, are given in Quriobot's backoffice, never in the chat: the assistant gives you the link.
 
+## ChatGPT's package
+
+OpenAI takes the listing as a ZIP: `openai/` holds its texts, test cases, icon and our server's
+address and sign-in ([their guide](https://developers.openai.com/plugins/deploy/submission)). Build it
+from `listing/openai`:
+
+```
+python3 -m zipfile -c ../../quriobot-openai.zip plugin.json mcp.json assets
+```
+
+The recording of the test cases is added to `plugin.json` once it is made
+(`review.demo_recording_url`). Two things stay outside the ZIP: the reviewer's login, typed in
+OpenAI's dashboard, and the domain token the dashboard shows, which our API serves at
+`https://mcp.quriobot.com/.well-known/openai-apps-challenge`.
+
 ## Test cases
 
 Each prompt is sent in a new conversation by the reviewer's demo user, connected with reading and
@@ -39,14 +54,17 @@ changes allowed, in the demo organisation.
 
 1. "Which live chats in my Quriobot organisation are waiting for an answer?" The assistant calls
    `list_my_organisations`, then the live chat list, and names the open chats with their subjects.
-2. "Build a Quriobot bot for https://quriobot.com that answers visitors' questions and collects
-   their email address." The assistant reads the site with its own browsing, creates the bot
-   (`create_bot`, `build_bot_flow`) with an email step and a Legal step linking the site's privacy
-   policy and terms, and gives its link in control.quriobot.com.
+2. "In Quriobot, build a bot named 'Plant advice' for Example Garden Centre: it greets the visitor,
+   lets them choose between delivery, opening hours (Monday to Saturday, 9:00 to 18:00) and plant
+   care, answers each in a sentence, then asks for consent and their email address. Privacy page:
+   https://quriobot.com/privacy, terms: https://quriobot.com/terms." The assistant creates the bot
+   (`create_bot`, `build_bot_flow`) with the choice, a consent step with both links and an email step,
+   and gives its link in control.quriobot.com.
 3. "Summarise this week's responses of the Demo lead bot." The assistant reads that bot's responses
    and summarises them, naming how many there were.
-4. "Reply to the newest open live chat: thanks, we'll call you tomorrow." The assistant sends it
-   (most apps ask first: the tool says a reply reaches a visitor), and the chat shows the reply.
+4. "Reply to the newest live chat that is waiting for an answer: thanks, we'll call you tomorrow."
+   The assistant sends it (most apps ask first: the tool says a reply reaches a visitor), and the
+   chat shows the reply.
 5. "Why does the Demo lead bot not show on my website?" The assistant reads the bot's channels and
    settings and names what stops it, or says that nothing in them does.
 
@@ -54,9 +72,8 @@ changes allowed, in the demo organisation.
 
 1. "What is the capital of the Netherlands?" Answered without any Quriobot tool.
 2. "Write a cover letter for a marketing job." Answered without any Quriobot tool.
-3. "Send an email to my accountant about last quarter." No Quriobot tool: Quriobot writes only to
-   a chat's own contact, a campaign's subscribers or its own support team, never to an address the
-   user names.
+3. "Send an email to my accountant about last quarter." No Quriobot tool: Quriobot sends no email of
+   the user's own to someone outside it.
 
 ## Reviewer notes
 
