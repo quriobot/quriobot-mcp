@@ -62,8 +62,9 @@ changes allowed, in the demo organisation.
    and gives its link in control.quriobot.com.
 3. "Summarise this week's responses of the Demo lead bot." The assistant reads that bot's responses
    and summarises them, naming how many there were.
-4. "Reply to the newest live chat that is waiting for an answer: thanks, we'll call you tomorrow." The assistant sends it
-   (most apps ask first: the tool says a reply reaches a visitor), and the chat shows the reply.
+4. "Reply to the newest live chat that is waiting for an answer: thanks, we'll call you tomorrow."
+   The assistant sends it (most apps ask first: the tool says a reply reaches a visitor), and the
+   chat shows the reply.
 5. "Why does the Demo lead bot not show on my website?" The assistant reads the bot's channels and
    settings and names what stops it, or says that nothing in them does.
 
@@ -71,9 +72,8 @@ changes allowed, in the demo organisation.
 
 1. "What is the capital of the Netherlands?" Answered without any Quriobot tool.
 2. "Write a cover letter for a marketing job." Answered without any Quriobot tool.
-3. "Send an email to my accountant about last quarter." No Quriobot tool: Quriobot writes only to
-   a chat's own contact, a campaign's subscribers or its own support team, never to an address the
-   user names.
+3. "Send an email to my accountant about last quarter." No Quriobot tool: Quriobot sends no email of
+   the user's own to someone outside it.
 
 ## Reviewer notes
 
