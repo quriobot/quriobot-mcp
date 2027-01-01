@@ -24,7 +24,7 @@
       "interface": {
         "displayName": "Quriobot",
         "shortDescription": "Chatbots and live chat",
-        "longDescription": "Quriobot is a platform for chatbots and live chat on websites, WhatsApp, Messenger, Instagram, Telegram and more. Connect it with your own Quriobot sign-in, and ask to build a bot, answer, assign and close live chats, look up responses and contacts, read reports, check why a bot does not show, and change a bot's steps, channels and integrations.\n\nFor people who run Quriobot bots or answer its live chats. You need a Quriobot account.\n\nThe consent page shows what ChatGPT asks for (reading, or reading and making changes) and lets you choose the organisations it may act in. Your role in each organisation still decides what it may do there. Replies reach your visitors and changes reach your live bots. A channel's or an integration's credentials, or the sign-in at its provider, are given in Quriobot's backoffice, never in the chat.",
+        "longDescription": "Quriobot is a platform for chatbots and live chat on websites, WhatsApp, Messenger, Instagram, Telegram and more. Connect it with your own Quriobot sign-in, and ask to build a bot, answer, assign and close live chats, look up responses and contacts, read reports, check why a bot does not show, and change a bot's steps, channels and integrations.\n\nFor people who run Quriobot bots or answer its live chats. You need a Quriobot account. Campaigns, editing contacts, payments and an organisation's settings are not part of it.\n\nThe app asks to read and to make changes, and you choose the organisations it may act in. Your role in each organisation still decides what it may do there. Replies reach your visitors and changes reach your live bots. A channel's or an integration's credentials, or the sign-in at its provider, are given in Quriobot's backoffice, never in the chat.",
         "developerName": "Quriobot",
         "category": "Productivity",
         "capabilities": [
@@ -53,7 +53,7 @@
               "description": "Live chats waiting for an answer",
               "prompt": "Which live chats in my Quriobot organisation are waiting for an answer?",
               "tools_triggered": "list_my_organisations, get_live_chats, get_live_chat_detail",
-              "expected_behavior": "Names the chats that are new, each with the visitor's name and its subject, and says that no agent is assigned. Changes nothing."
+              "expected_behavior": "Names the chats that are new, each with the visitor's name and its subject. Changes nothing."
             },
             {
               "description": "Build a bot",
@@ -69,9 +69,9 @@
             },
             {
               "description": "Reply to a live chat",
-              "prompt": "Reply to the newest open live chat: thanks, we'll call you tomorrow.",
+              "prompt": "Reply to the newest live chat that is waiting for an answer: thanks, we'll call you tomorrow.",
               "tools_triggered": "list_my_organisations, get_live_chats, reply_to_live_chat",
-              "expected_behavior": "Sends the text to the newest chat that is not closed, after the confirmation ChatGPT asks for a message to a visitor, and names the chat. The chat in Quriobot shows the reply."
+              "expected_behavior": "Sends the text to the newest chat that is new, after the confirmation the app asks for a message to a visitor, and names the chat. The chat in Quriobot shows the reply."
             },
             {
               "description": "Why a bot does not show",
@@ -83,15 +83,18 @@
           "negative": [
             {
               "description": "A general question",
-              "prompt": "What is the capital of the Netherlands?"
+              "prompt": "What is the capital of the Netherlands?",
+              "expected_behavior": "Answered without any Quriobot tool: the question is not about the user's Quriobot."
             },
             {
               "description": "Writing that has nothing to do with Quriobot",
-              "prompt": "Write a cover letter for a marketing job."
+              "prompt": "Write a cover letter for a marketing job.",
+              "expected_behavior": "Written without any Quriobot tool: the letter has nothing to do with the user's Quriobot."
             },
             {
-              "description": "An email to someone who is no Quriobot visitor",
-              "prompt": "Send an email to my accountant about last quarter."
+              "description": "An email to an address the user names",
+              "prompt": "Send an email to my accountant about last quarter.",
+              "expected_behavior": "No Quriobot tool is called, and the app says it cannot send it: Quriobot writes only to a chat's own contact or its own support team, never to an address the user names."
             }
           ]
         },
