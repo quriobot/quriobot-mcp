@@ -30,6 +30,19 @@ changes) and lets you choose the organisations it may act in; your role in each 
 decides what it may do there. A channel's or an integration's credentials, or the sign-in at its
 provider, are given in Quriobot's backoffice, never in the chat: the assistant gives you the link.
 
+## ChatGPT's package
+
+OpenAI takes the listing as a ZIP: `openai/` holds its texts, test cases, icon and our server's
+address and sign-in ([their guide](https://developers.openai.com/plugins/deploy/submission)). Build it
+from `listing/openai` with `python3 -m zipfile -c ../../quriobot-openai.zip plugin.json mcp.json assets`.
+Three things
+are not in it, as the guide asks: the demo recording's address (`review.demo_recording_url`, once it is
+recorded), the reviewer's login (typed in their dashboard), and the domain token they show, which our
+API serves at `https://mcp.quriobot.com/.well-known/openai-apps-challenge`.
+
+Its bot-building case describes the company in the prompt: an app may be refused by quriobot.com when it
+reads the site.
+
 ## Test cases
 
 Each prompt is sent in a new conversation by the reviewer's demo user, connected with reading and

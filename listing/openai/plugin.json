@@ -1,0 +1,106 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "quriobot",
+  "version": "1.0.0",
+  "description": "Build, run and answer your Quriobot chatbots and live chats from your AI assistant.",
+  "author": {
+    "name": "Quriobot",
+    "email": "support@quriobot.com",
+    "url": "https://quriobot.com"
+  },
+  "homepage": "https://academy.quriobot.com/general-information/connect-quriobot-to-your-ai-assistant/",
+  "repository": "https://github.com/quriobot/quriobot-mcp",
+  "license": "MIT",
+  "keywords": [
+    "chatbot",
+    "live chat",
+    "customer service",
+    "lead generation",
+    "whatsapp",
+    "surveys"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Quriobot",
+        "shortDescription": "Chatbots and live chat",
+        "longDescription": "Quriobot is a platform for chatbots and live chat on websites, WhatsApp, Messenger, Instagram, Telegram and more. Connect it with your own Quriobot sign-in, and ask to build a bot, answer, assign and close live chats, look up responses and contacts, read reports, check why a bot does not show, and change a bot's steps, channels and integrations.\n\nFor people who run Quriobot bots or answer its live chats. You need a Quriobot account.\n\nThe consent page shows what ChatGPT asks for (reading, or reading and making changes) and lets you choose the organisations it may act in. Your role in each organisation still decides what it may do there. Replies reach your visitors and changes reach your live bots. A channel's or an integration's credentials, or the sign-in at its provider, are given in Quriobot's backoffice, never in the chat.",
+        "developerName": "Quriobot",
+        "category": "Productivity",
+        "capabilities": [
+          "Build and change chatbots",
+          "Answer and assign live chats",
+          "Read responses, contacts and reports",
+          "Manage knowledge bases and integrations"
+        ],
+        "websiteURL": "https://quriobot.com",
+        "supportURL": "https://academy.quriobot.com",
+        "privacyPolicyURL": "https://quriobot.com/privacy",
+        "termsOfServiceURL": "https://quriobot.com/terms",
+        "defaultPrompt": [
+          "Which live chats are waiting for an answer?",
+          "Summarise this week's responses of my lead bot.",
+          "Build a bot that answers visitors' questions and collects their email address."
+        ],
+        "brandColor": "#3E80C0",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Live chats waiting for an answer",
+              "prompt": "Which live chats in my Quriobot organisation are waiting for an answer?",
+              "tools_triggered": "list_my_organisations, get_live_chats, get_live_chat_detail",
+              "expected_behavior": "Names the chats that are new, each with the visitor's name and its subject, and says that no agent is assigned. Changes nothing."
+            },
+            {
+              "description": "Build a bot",
+              "prompt": "In Quriobot, build a bot named 'Plant advice' for Example Garden Centre: it greets the visitor, lets them choose between delivery, opening hours (Monday to Saturday, 9:00 to 18:00) and plant care, answers each in a sentence, then asks for consent and their email address. Privacy page: https://quriobot.com/privacy, terms: https://quriobot.com/terms.",
+              "tools_triggered": "list_my_organisations, create_bot, build_bot_flow",
+              "expected_behavior": "Creates one new bot with the choice, the three answers, a consent step with both links and an email step, and gives its link in control.quriobot.com. No other bot changes."
+            },
+            {
+              "description": "Summarise a bot's responses",
+              "prompt": "Summarise this week's responses of the Demo lead bot.",
+              "tools_triggered": "list_my_organisations, list_bots, search_responses, get_response_detail",
+              "expected_behavior": "Says how many responses there were and how many were completed, and summarises what the visitors asked for. Changes nothing."
+            },
+            {
+              "description": "Reply to a live chat",
+              "prompt": "Reply to the newest open live chat: thanks, we'll call you tomorrow.",
+              "tools_triggered": "list_my_organisations, get_live_chats, reply_to_live_chat",
+              "expected_behavior": "Sends the text to the newest chat that is not closed, after the confirmation ChatGPT asks for a message to a visitor, and names the chat. The chat in Quriobot shows the reply."
+            },
+            {
+              "description": "Why a bot does not show",
+              "prompt": "Why does the Demo lead bot not show on my website?",
+              "tools_triggered": "list_my_organisations, list_bots, bot_show, list_bot_channels",
+              "expected_behavior": "Reads the bot's status, settings and channels and names what stops it, or says that nothing in them does and what to check on the website. Changes nothing."
+            }
+          ],
+          "negative": [
+            {
+              "description": "A general question",
+              "prompt": "What is the capital of the Netherlands?"
+            },
+            {
+              "description": "Writing that has nothing to do with Quriobot",
+              "prompt": "Write a cover letter for a marketing job."
+            },
+            {
+              "description": "An email to someone who is no Quriobot visitor",
+              "prompt": "Send an email to my accountant about last quarter."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "The plugin sells nothing and processes no payments."
+      },
+      "publication": {
+        "release_notes": "First version: build and change chatbots, answer live chats, and read responses, contacts and reports."
+      }
+    }
+  }
+}
