@@ -30,10 +30,10 @@ member connects with their own sign-in.
 
 ### ChatGPT
 
-chatgpt.com: **Settings → Apps → Advanced settings**, turn on **Developer mode**, then **Create
-app** with the address and OAuth as the authentication. Developer mode comes with the Plus, Pro,
-Business, Enterprise and Edu plans, not with Free; on Business, Enterprise and Edu a workspace
-admin first allows it in the workspace settings.
+On chatgpt.com: **Plugins → the plus button → Add custom MCP server**, name it Quriobot, paste the
+address as the server URL, tick the box about the risk and press **Create as a plugin**, then
+**Connect**. In a chat, type `@Quriobot` before what you ask. On the Business, Enterprise and Edu
+plans an admin adds it or allows members to.
 
 ### Claude Code
 
@@ -63,10 +63,16 @@ Add a custom connector in their connector settings, with the address.
 
 ### Tool sets and read-only
 
-Every tool is at `/mcp`. An app that takes only so many tools connects to one set instead:
-`https://mcp.quriobot.com/mcp/x/<set>`, where the set is `bots`, `live_chat`, `contacts`,
-`knowledge_base`, `integrations`, `campaigns`, `team` or `account`. Add `/readonly` to any address
-for only the tools that change nothing.
+- `https://mcp.quriobot.com/mcp` has the tools for everyday work: building and changing bots, live
+  chats, finding contacts, responses and reports, knowledge bases, integrations, AI assistants and
+  agents.
+- `https://mcp.quriobot.com/mcp/x/all` has every tool: also campaigns and subscribers, creating and
+  editing contacts, canned responses, agent groups, payments and the organisation's settings.
+- `https://mcp.quriobot.com/mcp/x/<set>` has one area's tools, for an app that takes only so many:
+  the set is `bots`, `live_chat`, `contacts`, `knowledge_base`, `integrations`, `campaigns`, `team`
+  or `account`.
+
+Add `/readonly` to any of them for only the tools that change nothing.
 
 ### Disconnecting
 
